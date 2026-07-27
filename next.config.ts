@@ -1,15 +1,18 @@
 import type { NextConfig } from "next";
 
-// GitHub Pages serves this site from https://<user>.github.io/Modern-Commerce-GIFT-Website-/
-// so every internal path needs the repo name prefixed. Only apply the prefix
-// for the static GitHub Pages export — local dev and a "real" custom-domain
-// deployment should keep serving from the root.
-const isGithubPagesExport = process.env.DEPLOY_TARGET === "github-pages";
-const repoBasePath = "/Modern-Commerce-GIFT-Website-";
+// GitHub Pages serves this site from https://<user>.github.io/<repo>/, so every
+// internal path needs the repo name prefixed. GITHUB_ACTIONS/GITHUB_REPOSITORY
+// are set automatically by every Actions run — this is the standard pattern
+// Next.js recommends for GitHub Pages deploys, so it works with the stock
+// "Deploy Next.js site to Pages" workflow with no extra env config. Local dev
+// and non-Pages deployments (e.g. a future custom domain) keep serving from root.
+const isGithubActionsRun = process.env.GITHUB_ACTIONS === "true";
+const repoName = process.env.GITHUB_REPOSITORY?.split("/")[1];
+const repoBasePath = repoName ? `/${repoName}` : "";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  ...(isGithubPagesExport && {
+  ...(isGithubActionsRun && {
     output: "export",
     basePath: repoBasePath,
     assetPrefix: repoBasePath,
