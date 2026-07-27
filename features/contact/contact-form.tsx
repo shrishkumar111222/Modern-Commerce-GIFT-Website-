@@ -4,9 +4,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Send, CheckCircle2 } from "lucide-react";
 import { Input, Textarea, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { siteConfig, whatsappLink } from "@/lib/site-config";
 
 const reasons = [
   { value: "general", label: "General Inquiry" },
@@ -30,42 +32,44 @@ const contactSchema = z.object({
 
 type ContactValues = z.infer<typeof contactSchema>;
 
-export function ContactForm({ defaultReason = "general" }: { defaultReason?: string }) {
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+export function ContactForm() {
+  const searchParams = useSearchParams();
+  const defaultReason = searchParams.get("type") === "corporate" ? "bulk" : "general";
+  const [status, setStatus] = useState<"idle" | "success">("idle");
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),
     defaultValues: { reason: defaultReason },
   });
 
-  async function onSubmit(values: ContactValues) {
-    setStatus("idle");
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
-      if (!res.ok) throw new Error("Request failed");
-      setStatus("success");
-      reset({ ...values, name: "", email: "", phone: "", message: "" });
-    } catch {
-      setStatus("error");
-    }
+  function onSubmit(values: ContactValues) {
+    const reasonLabel = reasons.find((r) => r.value === values.reason)?.label ?? "General Inquiry";
+    const message = [
+      `Hi ${siteConfig.name}! I'd like to get in touch.`,
+      `Name: ${values.name}`,
+      `Phone: ${values.phone}`,
+      `Email: ${values.email}`,
+      `Reason: ${reasonLabel}`,
+      `Message: ${values.message}`,
+    ].join("\n");
+
+    window.open(whatsappLink(message), "_blank", "noopener,noreferrer");
+    setStatus("success");
+    reset({ ...values, name: "", email: "", phone: "", message: "" });
   }
 
   if (status === "success") {
     return (
       <div className="border-border bg-surface-muted flex flex-col items-center gap-3 rounded-2xl border p-10 text-center">
         <CheckCircle2 className="text-green-700 h-10 w-10" />
-        <h3 className="text-ink text-lg font-bold">Message sent!</h3>
+        <h3 className="text-ink text-lg font-bold">Opening WhatsApp...</h3>
         <p className="text-ink-muted max-w-sm text-sm">
-          Thanks for reaching out — our team typically responds within a few hours during business
-          time. For urgent questions, WhatsApp us directly.
+          We&apos;ve pre-filled your message — just hit send in WhatsApp and our team will reply
+          within a few hours during business time.
         </p>
         <Button variant="outline" onClick={() => setStatus("idle")}>
           Send another message
@@ -154,15 +158,9 @@ export function ContactForm({ defaultReason = "general" }: { defaultReason?: str
         )}
       </div>
 
-      {status === "error" && (
-        <p role="alert" className="text-red-700 text-sm">
-          Something went wrong sending your message. Please try again or WhatsApp us directly.
-        </p>
-      )}
-
-      <Button type="submit" size="lg" disabled={isSubmitting} className="self-start">
+      <Button type="submit" size="lg" className="self-start">
         <Send className="h-4 w-4" />
-        {isSubmitting ? "Sending..." : "Send Message"}
+        Send via WhatsApp
       </Button>
     </form>
   );

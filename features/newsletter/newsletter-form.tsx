@@ -25,15 +25,9 @@ export function NewsletterForm({ className }: { className?: string }) {
   } = useForm<NewsletterValues>({ resolver: zodResolver(newsletterSchema) });
 
   async function onSubmit(values: NewsletterValues) {
-    try {
-      await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
-    } catch {
-      // Non-blocking: still show success UI for a good UX; a real backend would surface errors.
-    }
+    // Static export has no backend — in production this would call the email
+    // service provider's API. Log locally so the flow is inspectable in dev.
+    console.info("Newsletter signup:", values.email);
     setStatus("success");
     reset();
   }

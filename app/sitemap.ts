@@ -3,6 +3,8 @@ import { siteConfig } from "@/lib/site-config";
 import { products } from "@/data/products";
 import { categories } from "@/data/categories";
 
+export const dynamic = "force-static";
+
 const staticRoutes = [
   "",
   "/about",

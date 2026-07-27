@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { MapPin, Phone, Mail, Clock, MessageCircle, Building2 } from "lucide-react";
 import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { MapEmbed } from "@/components/shared/map-embed";
@@ -14,16 +15,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-interface ContactPageProps {
-  searchParams: Promise<{ type?: string }>;
-}
-
 const storePhotoThemes: IllustrationTheme[] = ["hamper", "soft-toy", "educational", "festival"];
 
-export default async function ContactPage({ searchParams }: ContactPageProps) {
-  const { type } = await searchParams;
-  const defaultReason = type === "corporate" ? "bulk" : "general";
-
+export default function ContactPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
       <Breadcrumbs items={[{ name: "Contact", href: "/contact" }]} />
@@ -43,7 +37,9 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
         <div className="order-2 lg:order-1">
           <div className="border-border rounded-2xl border bg-white p-6 sm:p-8">
             <h2 className="text-ink mb-5 text-lg font-bold">Send us a message</h2>
-            <ContactForm defaultReason={defaultReason} />
+            <Suspense fallback={null}>
+              <ContactForm />
+            </Suspense>
           </div>
 
           <div className="mt-10">
